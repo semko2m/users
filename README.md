@@ -1,6 +1,6 @@
-# Deskbird — Senior Full-Stack Engineer Tech Challenge
+# Tech Lead Full-Stack Engineer Challenge
 
-A full-stack user management application built as part of the deskbird engineering take-home challenge.
+A full-stack user management application
 
 ---
 
