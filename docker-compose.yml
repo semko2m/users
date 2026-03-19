@@ -1,0 +1,74 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: deskbird-postgres
+    environment:
+      POSTGRES_USER: deskbird
+      POSTGRES_PASSWORD: deskbird
+      POSTGRES_DB: deskbird
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - deskbird_network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U deskbird"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: ./deskbird-be
+      dockerfile: Dockerfile
+    container_name: deskbird-api
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_USER: deskbird
+      DB_PASSWORD: deskbird
+      DB_NAME: deskbird
+      JWT_SECRET: deskbird_jwt_secret_docker_2024
+      JWT_EXPIRES_IN: 28800
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - deskbird_network
+
+  web:
+    build:
+      context: ./deskbird-fe
+      dockerfile: Dockerfile
+    container_name: deskbird-web
+    ports:
+      - "4200:80"
+    depends_on:
+      - api
+    networks:
+      - deskbird_network
+
+  pgadmin:
+    image: dpage/pgadmin4
+    container_name: deskbird-pgadmin
+    environment:
+      PGADMIN_DEFAULT_EMAIL: admin@admin.com
+      PGADMIN_DEFAULT_PASSWORD: password
+    ports:
+      - "5050:80"
+    depends_on:
+      - postgres
+    networks:
+      - deskbird_network
+
+volumes:
+  postgres_data:
+
+networks:
+  deskbird_network:
+    driver: bridge
